@@ -81,9 +81,12 @@ public class RegexTerminalToken extends TerminalToken
 	@Override
 	public boolean matches(final Token tok)
 	{
-		String contents = tok.getName();
-		Matcher matcher = m_pattern.matcher(contents);
-		return matcher.matches();
+		return matcher(tok.getName()).matches();
+	}
+
+	Matcher matcher(String input)
+	{
+		return m_pattern.matcher(input);
 	}
 
 	@Override

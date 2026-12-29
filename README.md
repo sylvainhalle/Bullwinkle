@@ -33,6 +33,7 @@ Table of Contents                                                    {#toc}
 - [Compiling and installing Bullwinkle](#install)
 - [Defining a grammar](#grammar)
 - [Using the parse tree](#tree)
+- [Parsing command-line arguments](#parsing-command-line-arguments)
 - [Partial parsing](#partial)
 - [Using object builders](#builder)
 - [Command-line usage](#cli)
@@ -227,6 +228,39 @@ string does not parse). This parse tree can then be explored in two ways:
 
 If your goal is to create some object out of the parse tree, consider using
 the [object builder](#builder) class to simplify your work.
+
+### Parsing command-line arguments
+
+Pass the array received by `main` directly to `BnfCliParser.parseArguments`.
+Save this example as `Arguments.java` next to your Bullwinkle jar. With the
+jar named `bullwinkle.jar`, run `java -cp bullwinkle.jar Arguments.java -p 123 45`
+on Java 11 or later.
+
+```java
+import ca.uqac.lif.bullwinkle.BnfCliParser;
+import ca.uqac.lif.bullwinkle.ParseNode;
+
+public class Arguments {
+    public static void main(String[] args) throws Exception {
+        BnfCliParser parser = new BnfCliParser();
+        parser.setGrammar("<S> := -p <num> <num> | -p zig <num>;\n"
+                        + "<num> := ^\\d+$;");
+        ParseNode tree = parser.parseArguments(args);
+        System.out.println(tree == null ? "Invalid arguments" : tree);
+    }
+}
+```
+
+Each literal or regular expression matches one entire array element. Spaces
+inside a value are preserved. A regex such as `^.*$` can consume an empty
+argument, while `ε` consumes no argument. Capture groups appear as children
+of the matched argument. The first alternative that allows the whole array
+to match wins. A mismatch returns `null`.
+
+The usual grammar and recursion limits apply. Avoid left recursion and use
+`setMaxRecursionSteps` for deeply nested rules. Ambiguous grammars can require
+extensive backtracking. Argument parsing always requires a complete match.
+It does not interpret shell syntax or run commands.
 
 Partial parsing                                                  {#partial}
 ---------------
