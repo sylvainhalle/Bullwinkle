@@ -470,6 +470,11 @@ public class BnfParser implements Serializable
 	public /*@NonNull*/ ParseNode parse(final String input) throws ParseException
 	{
 		MutableString n_input = new MutableString(input);
+		return parse(resolveStartRule(), n_input, 0);
+	}
+
+	BnfRule resolveStartRule() throws ParseException
+	{
 		if (m_startRule == null)
 		{
 			if (m_rules.isEmpty())
@@ -479,15 +484,20 @@ public class BnfParser implements Serializable
 			// If no start rule was specified, take first rule of the list as default
 			m_startRule = m_rules.peekFirst();
 		}
-		return parse(m_startRule, n_input, 0);
+		return m_startRule;
 	}
 
-	private /*@Nullable*/ ParseNode parse(final BnfRule rule, MutableString input, int level) throws ParseException
+	void checkRecursionDepth(int level) throws ParseException
 	{
 		if (level > m_maxRecursionSteps)
 		{
 			throw new ParseException("Maximum number of recursion steps reached. If the input string is indeed valid, try increasing the limit.");
 		}
+	}
+
+	private /*@Nullable*/ ParseNode parse(final BnfRule rule, MutableString input, int level) throws ParseException
+	{
+		checkRecursionDepth(level);
 		ParseNode out_node = null;
 		MutableString n_input = new MutableString(input);
 		boolean wrong_symbol = true;
